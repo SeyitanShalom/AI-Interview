@@ -49,7 +49,7 @@ const features = [
   {
     icon: ClipboardList,
     title: "Structured Interview Kits",
-    desc: "Create standardized question sets for each role so every candidate gets a fair, consistent evaluation.",
+    desc: "Use the same role-specific questions across candidates, then review each response with your hiring team.",
   },
   {
     icon: Link2,

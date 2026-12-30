@@ -685,6 +685,7 @@ const CandidateDashboardView = ({
     null,
   );
   const [isSubmittingAnswer, setIsSubmittingAnswer] = useState(false);
+  const [hasSubmissionConsent, setHasSubmissionConsent] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [transcriptionMode, setTranscriptionMode] = useState<
     "browser-stt" | "local-whisper"
@@ -1527,7 +1528,7 @@ const CandidateDashboardView = ({
       body: formData,
     });
     const { data: payload, text: rawResponse } = await readJsonResponse<{
-      publicUrl?: string;
+      storagePath?: string;
       error?: string;
     }>(response);
 
@@ -1540,11 +1541,11 @@ const CandidateDashboardView = ({
       );
     }
 
-    if (!payload?.publicUrl) {
-      throw new Error("Recording upload did not return a video URL.");
+    if (!payload?.storagePath) {
+      throw new Error("Recording upload did not return a storage path.");
     }
 
-    return payload.publicUrl;
+    return payload.storagePath;
   }, []);
 
   const handleSubmitAnswer = async () => {
@@ -1555,6 +1556,13 @@ const CandidateDashboardView = ({
     if (!user?.id) {
       toast.error("Error", {
         description: "You are not signed in. Please sign in and try again.",
+      });
+      return;
+    }
+
+    if (!hasSubmissionConsent) {
+      toast.error("Please review how your interview data is used", {
+        description: "Consent is required before your response is submitted for processing.",
       });
       return;
     }
@@ -1924,6 +1932,7 @@ const CandidateDashboardView = ({
     recorder.stopCamera();
     recorder.resetRecording();
     setStep("setup");
+    setHasSubmissionConsent(false);
     setFeedback(null);
     setCurrentSessionId(null);
     setCurrentQuestion("");
@@ -2153,13 +2162,16 @@ const CandidateDashboardView = ({
 
   const handleDeleteSession = async (sessionId: string) => {
     try {
-      const { error } = await supabase
-        .from("interview_sessions")
-        .delete()
-        .eq("id", sessionId);
+      const response = await fetch(
+        `/api/candidate/recording/${encodeURIComponent(sessionId)}`,
+        { method: "DELETE", headers: await getAuthHeaders() },
+      );
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error(payload.error || "Session deletion failed");
       }
 
       setSessions(sessions.filter((s) => s.id !== sessionId));
@@ -2261,7 +2273,6 @@ const CandidateDashboardView = ({
                         selectedSession.id,
                       )}`}
                     />
-                    <source src={selectedSession.video_url} />
                   </video>
                 </div>
               )}
@@ -2927,9 +2938,31 @@ const CandidateDashboardView = ({
                             transcriptionError ||
                             manualTranscriptEditedRef.current) &&
                             answerTranscript.trim())) && (
+                          <div className="mx-auto max-w-2xl rounded-lg border border-border/50 bg-secondary/20 p-3 text-left text-sm text-muted-foreground">
+                            <label className="flex cursor-pointer items-start gap-3">
+                              <input
+                                type="checkbox"
+                                checked={hasSubmissionConsent}
+                                onChange={(event) => setHasSubmissionConsent(event.target.checked)}
+                                className="mt-1 accent-primary"
+                              />
+                              <span>
+                                I understand my recording and transcript will be stored with this interview and may be processed by configured AI services to create feedback. For a company interview, authorized hiring team members can review my submission. <Link href="/trust" className="text-primary underline underline-offset-4">How AI and data are used</Link>
+                              </span>
+                            </label>
+                          </div>
+                        )}
+                      {!recorder.isRecording &&
+                        (!isPracticeSeriesQuestion ||
+                          isFinalPracticeQuestion) &&
+                        (recorder.recordedUrl ||
+                          ((mediaUnavailableMessage ||
+                            transcriptionError ||
+                            manualTranscriptEditedRef.current) &&
+                            answerTranscript.trim())) && (
                           <Button
                             onClick={handleSubmitAnswer}
-                            disabled={isSubmittingAnswer}
+                            disabled={isSubmittingAnswer || !hasSubmissionConsent}
                             className="gap-2 bg-linear-to-r from-primary to-primary-glow hover:opacity-90 shadow-[0_0_20px_-4px_hsl(var(--primary)/0.4)]"
                           >
                             {isSubmittingAnswer ? (

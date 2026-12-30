@@ -153,7 +153,7 @@ const CandidateProfile = () => {
         }
 
         setResumeUrl(
-          typeof profile?.resume_url === "string" ? profile.resume_url : null,
+          typeof profile?.resume_url === "string" ? "/api/candidate/resume" : null,
         );
         setResumeSummary(
           typeof profile?.resume_summary === "string"
@@ -194,7 +194,7 @@ const CandidateProfile = () => {
 
       const { data: json, text: rawResponse } = await readJsonResponse<{
         error?: string;
-        publicUrl?: string | null;
+        downloadUrl?: string | null;
         resumeSummary?: string | null;
         resumeRoles?: string[];
         resumeMetadataPersisted?: boolean;
@@ -231,7 +231,9 @@ const CandidateProfile = () => {
         profile?.resume_roles ?? json.resumeRoles ?? [],
       );
 
-      setResumeUrl(profile?.resume_url ?? json.publicUrl ?? null);
+      setResumeUrl(
+        profile?.resume_url || json.downloadUrl ? "/api/candidate/resume" : null,
+      );
       setResumeSummary(nextSummary?.trim() || null);
       setResumeRoles(nextRoles);
       setSavedResumeRoles(nextRoles);

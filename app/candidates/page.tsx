@@ -73,8 +73,8 @@ const features = [
   },
   {
     icon: MessageSquare,
-    title: "AI Feedback",
-    desc: "Review AI feedback on the content and clarity of your answers.",
+    title: "AI and Rubric Feedback",
+    desc: "Review AI feedback when available, or baseline rubric guidance if the AI service is unavailable.",
   },
   {
     icon: BarChart3,
@@ -96,8 +96,8 @@ const features = [
 const steps = [
   {
     num: "01",
-    title: "Sign Up Free",
-    desc: "Create your candidate account in seconds.",
+    title: "Create an Account",
+    desc: "Create your candidate account.",
   },
   {
     num: "02",
@@ -162,8 +162,8 @@ const ForCandidates = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="max-w-2xl mx-auto mb-10 text-sm leading-relaxed md:text-lg text-muted-foreground"
           >
-            Practice realistic mock interviews with AI, get actionable feedback
-            on every answer, and walk into your next interview prepared.
+            Practice realistic mock interviews and review feedback on your answers
+            as you prepare for your next interview.
           </motion.p>
 
           <motion.div
@@ -176,7 +176,7 @@ const ForCandidates = () => {
                 size="lg"
                 className="group text-sm md:text-base px-8 py-6 font-semibold shadow-(--shadow-glow)"
               >
-                Get Started Free
+                Get Started
                 <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </a>

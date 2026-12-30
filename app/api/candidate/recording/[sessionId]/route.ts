@@ -14,6 +14,10 @@ type RouteContext = {
 };
 
 function getStoragePath(videoUrl: string) {
+  if (!videoUrl.startsWith("http://") && !videoUrl.startsWith("https://")) {
+    return decodeURIComponent(videoUrl).replace(/^\/+/, "") || null;
+  }
+
   try {
     const url = new URL(videoUrl);
     const bucketPrefix = `/storage/v1/object/public/${RECORDINGS_BUCKET}/`;
@@ -177,44 +181,84 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    if (supabaseUrl && serviceRole && storagePath) {
-      const admin = createClient(supabaseUrl, serviceRole, {
-        auth: { persistSession: false },
-      });
-      const { data: file, error: downloadError } = await admin.storage
-        .from(RECORDINGS_BUCKET)
-        .download(storagePath);
-
-      if (!downloadError && file) {
-        return videoResponse(
-          Buffer.from(await file.arrayBuffer()),
-          request,
-          file.type,
-        );
-      }
+    if (!storagePath) {
+      return NextResponse.json(
+        { error: "Recording storage path is invalid" },
+        { status: 404 },
+      );
     }
 
-    const upstreamResponse = await fetch(session.video_url, {
-      headers: request.headers.get("range")
-        ? { Range: request.headers.get("range") as string }
-        : undefined,
-    });
+    const storageClient = supabaseUrl && serviceRole
+      ? createClient(supabaseUrl, serviceRole, { auth: { persistSession: false } })
+      : supabase;
+    const { data: file, error: downloadError } = await storageClient.storage
+      .from(RECORDINGS_BUCKET)
+      .download(storagePath);
 
-    if (!upstreamResponse.ok) {
+    if (downloadError || !file) {
       return NextResponse.json(
-        { error: "Recording could not be loaded from storage" },
-        { status: upstreamResponse.status },
+        { error: "Recording could not be loaded from private storage" },
+        { status: 404 },
       );
     }
 
     return videoResponse(
-      Buffer.from(await upstreamResponse.arrayBuffer()),
+      Buffer.from(await file.arrayBuffer()),
       request,
-      upstreamResponse.headers.get("content-type") || "video/webm",
+      file.type,
     );
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unknown error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(_request: NextRequest, context: RouteContext) {
+  try {
+    const { sessionId } = await context.params;
+    const cleanSessionId = sessionId?.trim();
+    if (!cleanSessionId) {
+      return NextResponse.json({ error: "Missing interview session id" }, { status: 400 });
+    }
+
+    const supabase = await getSupabaseClient();
+    const { data: session, error: sessionError } = await supabase
+      .from("interview_sessions")
+      .select("id, video_url")
+      .eq("id", cleanSessionId)
+      .maybeSingle();
+
+    if (sessionError) {
+      return NextResponse.json({ error: getErrorMessage(sessionError) || "Session lookup failed" }, { status: 500 });
+    }
+    if (!session) {
+      return NextResponse.json({ error: "Interview session not found" }, { status: 404 });
+    }
+
+    const storagePath = session.video_url ? getStoragePath(session.video_url) : null;
+    if (storagePath) {
+      const { error: storageError } = await supabase.storage
+        .from(RECORDINGS_BUCKET)
+        .remove([storagePath]);
+      if (storageError) {
+        return NextResponse.json({ error: getErrorMessage(storageError) || "Recording deletion failed" }, { status: 500 });
+      }
+    }
+
+    const { error: deleteError } = await supabase
+      .from("interview_sessions")
+      .delete()
+      .eq("id", cleanSessionId);
+    if (deleteError) {
+      return NextResponse.json({ error: getErrorMessage(deleteError) || "Session deletion failed" }, { status: 500 });
+    }
+
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) || "Unable to delete interview session" },
       { status: 500 },
     );
   }

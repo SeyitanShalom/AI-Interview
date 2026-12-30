@@ -111,6 +111,10 @@ async function sessionBelongsToCompany(
 }
 
 function getStoragePath(videoUrl: string) {
+  if (!videoUrl.startsWith("http://") && !videoUrl.startsWith("https://")) {
+    return decodeURIComponent(videoUrl).replace(/^\/+/, "") || null;
+  }
+
   try {
     const url = new URL(videoUrl);
     const publicPrefix = `/storage/v1/object/public/${RECORDINGS_BUCKET}/`;

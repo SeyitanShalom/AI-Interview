@@ -363,11 +363,10 @@ const CandidateReview = ({
               className="w-full bg-black rounded-lg aspect-video"
             >
               <source
-                src={`/api/candidate/recording/${encodeURIComponent(
+                src={`/api/company/sessions/${encodeURIComponent(
                   videoDialogSession.id,
-                )}`}
+                )}/recording?companyId=${encodeURIComponent(companyId || "")}`}
               />
-              <source src={videoDialogSession.url} />
             </video>
           )}
         </DialogContent>

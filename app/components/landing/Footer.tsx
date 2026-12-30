@@ -26,6 +26,7 @@ const Footer = () => {
               <li><a href="/candidates" className="text-sm text-muted-foreground transition-colors hover:text-foreground">For Candidates</a></li>
               <li><a href="/companies" className="text-sm text-muted-foreground transition-colors hover:text-foreground">For Companies</a></li>
               <li><a href="/pricing" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Pricing</a></li>
+              <li><a href="/trust" className="text-sm text-muted-foreground transition-colors hover:text-foreground">AI &amp; Data</a></li>
             </ul>
           </div>
         </div>

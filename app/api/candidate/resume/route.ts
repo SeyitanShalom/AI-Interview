@@ -106,7 +106,15 @@ async function ensureResumeBucket(admin: ResumeStorageAdmin) {
   const { error: bucketError } = await admin.storage.getBucket(RESUME_BUCKET);
 
   if (!bucketError) {
-    await admin.storage.updateBucket(RESUME_BUCKET, { public: true });
+    const { error: updateError } = await admin.storage.updateBucket(
+      RESUME_BUCKET,
+      { public: false },
+    );
+    if (updateError) {
+      throw new Error(
+        `Resume bucket privacy update failed: ${getErrorMessage(updateError) || "Unknown storage error"}`,
+      );
+    }
     return;
   }
 
@@ -121,7 +129,7 @@ async function ensureResumeBucket(admin: ResumeStorageAdmin) {
   const { error: createError } = await admin.storage.createBucket(
     RESUME_BUCKET,
     {
-      public: true,
+      public: false,
     },
   );
 
@@ -166,6 +174,10 @@ async function uploadResumeFile(
 
 function getResumeStoragePath(resumeUrl: string | null | undefined) {
   if (!resumeUrl) return null;
+
+  if (!resumeUrl.startsWith("http://") && !resumeUrl.startsWith("https://")) {
+    return decodeURIComponent(resumeUrl).replace(/^\/+/, "") || null;
+  }
 
   try {
     const url = new URL(resumeUrl);
@@ -812,6 +824,8 @@ export async function POST(request: Request) {
       auth: { persistSession: false },
     });
 
+    await ensureResumeBucket(admin);
+
     const buffer = Buffer.from(await file.arrayBuffer());
 
     try {
@@ -833,10 +847,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: urlData } = await admin.storage
-      .from(RESUME_BUCKET)
-      .getPublicUrl(filePath);
-    const publicUrl = urlData?.publicUrl ?? null;
+    const resumeUrl = filePath;
 
     let resumeText: string | null = null;
     try {
@@ -866,7 +877,7 @@ export async function POST(request: Request) {
       id: ownerId,
       user_id: ownerId,
       role: "candidate",
-      resume_url: publicUrl,
+      resume_url: resumeUrl,
       resume_text: resumeText,
       resume_summary: resumeProfile.summary,
       resume_roles: resumeProfile.roles,
@@ -989,7 +1000,7 @@ export async function POST(request: Request) {
       resume_url:
         typeof profile?.resume_url === "string"
           ? profile.resume_url
-          : publicUrl,
+          : resumeUrl,
       resume_summary:
         typeof profile?.resume_summary === "string"
           ? profile.resume_summary
@@ -1003,7 +1014,7 @@ export async function POST(request: Request) {
     };
 
     return NextResponse.json({
-      publicUrl,
+      downloadUrl: "/api/candidate/resume",
       resumeSummary: resumeProfile.summary,
       resumeRoles: resumeProfile.roles,
       resumeProfileSource: resumeProfile.source,
@@ -1017,6 +1028,61 @@ export async function POST(request: Request) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function GET(request: Request) {
+  try {
+    const ownerResult = await getOwnerId(request);
+    if (!ownerResult.ownerId) {
+      return NextResponse.json(
+        { error: ownerResult.error || "Unauthorized" },
+        { status: ownerResult.status },
+      );
+    }
+
+    const { admin, error, status } = createAdminClient();
+    if (!admin) {
+      return NextResponse.json(
+        { error: error || "Resume download is not configured" },
+        { status },
+      );
+    }
+
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("resume_url")
+      .eq("user_id", ownerResult.ownerId)
+      .maybeSingle();
+    if (profileError) throw profileError;
+
+    const storedValue = (profile as { resume_url?: unknown } | null)?.resume_url;
+    const storagePath = typeof storedValue === "string"
+      ? getResumeStoragePath(storedValue)
+      : null;
+    if (!storagePath) {
+      return NextResponse.json({ error: "Resume not found" }, { status: 404 });
+    }
+
+    const { data, error: signedUrlError } = await admin.storage
+      .from(RESUME_BUCKET)
+      .createSignedUrl(storagePath, 120);
+    if (signedUrlError || !data?.signedUrl) {
+      return NextResponse.json(
+        { error: getErrorMessage(signedUrlError) || "Resume could not be opened" },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.redirect(data.signedUrl, {
+      status: 307,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: getErrorMessage(error) || "Unable to open resume" },
+      { status: 500 },
+    );
   }
 }
 

@@ -33,7 +33,13 @@ async function ensureRecordingBucket(admin: SupabaseClient) {
   );
 
   if (!bucketError) {
-    await admin.storage.updateBucket(RECORDINGS_BUCKET, { public: true });
+    const { error: updateError } = await admin.storage.updateBucket(
+      RECORDINGS_BUCKET,
+      { public: false },
+    );
+    if (updateError) {
+      throw new Error(getErrorMessage(updateError) || "Recording bucket privacy update failed");
+    }
     return;
   }
 
@@ -45,7 +51,7 @@ async function ensureRecordingBucket(admin: SupabaseClient) {
 
   const { error: createError } = await admin.storage.createBucket(
     RECORDINGS_BUCKET,
-    { public: true },
+    { public: false },
   );
 
   if (
@@ -246,14 +252,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: urlData } = uploadClient.storage
-      .from(RECORDINGS_BUCKET)
-      .getPublicUrl(filePath);
-
-    const publicUrl = urlData.publicUrl;
     const { error: updateError } = await uploadClient
       .from("interview_sessions")
-      .update({ video_url: publicUrl })
+      .update({ video_url: filePath })
       .eq("id", sessionId)
       .eq("user_id", ownerResult.ownerId);
 
@@ -267,7 +268,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ publicUrl });
+    return NextResponse.json({ storagePath: filePath });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unknown error" },

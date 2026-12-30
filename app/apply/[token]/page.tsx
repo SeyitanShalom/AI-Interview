@@ -65,6 +65,7 @@ export default function ApplyPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [hasApplicationConsent, setHasApplicationConsent] = useState(false);
   const [submittedApplication, setSubmittedApplication] =
     useState<SubmittedApplication | null>(null);
 
@@ -128,6 +129,15 @@ export default function ApplyPage() {
 
   const handleSubmit = async () => {
     if (!token || !opening) return;
+
+    if (!hasApplicationConsent) {
+      toast({
+        title: "Consent required",
+        description: "Please confirm how your application and interview will be shared.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     if (!fullName.trim() || !email.trim()) {
       toast({
@@ -335,9 +345,21 @@ export default function ApplyPage() {
                         />
                       </div>
 
+                      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/50 bg-secondary/20 p-3 text-sm text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          checked={hasApplicationConsent}
+                          onChange={(event) => setHasApplicationConsent(event.target.checked)}
+                          className="mt-1 accent-primary"
+                        />
+                        <span>
+                          I agree to share these application details with {opening.company_name} for this role. If I continue to the interview, authorized members of that hiring team can review my submitted response. <Link href="/trust" className="text-primary underline underline-offset-4">How AI and data are used</Link>
+                        </span>
+                      </label>
+
                       <Button
                         onClick={handleSubmit}
-                        disabled={submitting}
+                        disabled={submitting || !hasApplicationConsent}
                         className="w-full gap-2 bg-linear-to-r from-primary to-primary-glow hover:opacity-90"
                       >
                         {submitting ? (
