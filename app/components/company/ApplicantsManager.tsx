@@ -70,6 +70,7 @@ interface ApplicantsManagerProps {
   companyId: string;
   kits: InterviewKit[];
   currentUserRole?: string | null;
+  onOpeningsChange?: (count: number | null) => void;
 }
 
 const isMissingApplicationSchema = (error: unknown) => {
@@ -99,6 +100,7 @@ const ApplicantsManager = ({
   companyId,
   kits,
   currentUserRole,
+  onOpeningsChange,
 }: ApplicantsManagerProps) => {
   const { toast } = useToast();
   const canManageOpenings = currentUserRole === "admin";
@@ -184,6 +186,7 @@ const ApplicantsManager = ({
       if (isMissingApplicationSchema(error)) {
         setOpenings([]);
         setApplications([]);
+        onOpeningsChange?.(null);
         setSchemaIssue(
           "Application tracking is not set up in Supabase yet. Run the latest migration to create job openings and candidate applications.",
         );
@@ -202,8 +205,9 @@ const ApplicantsManager = ({
 
     setOpenings((openingsResult.data ?? []) as JobOpening[]);
     setApplications((applicationsResult.data ?? []) as CandidateApplication[]);
+    onOpeningsChange?.(openingsResult.data?.length ?? 0);
     setLoading(false);
-  }, [companyId, toast]);
+  }, [companyId, onOpeningsChange, toast]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -345,7 +349,7 @@ const ApplicantsManager = ({
                         setTitle(kit.job_role);
                       }
                     }}
-                    className="h-9 w-full rounded-lg border border-border bg-secondary/30 px-3 text-sm outline-none focus:border-primary/50"
+                    className="h-9 w-full rounded-lg border border-border bg-secondary/30 px-3 text-sm outline-none focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="">Choose a kit</option>
                     {kits.map((kit) => (

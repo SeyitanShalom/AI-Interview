@@ -111,6 +111,7 @@ const CompanyDashboard = () => {
   const [userRole, setUserRole] = useState<string | null>(null);
   const [members, setMembers] = useState<CompanyMember[]>([]);
   const [kits, setKits] = useState<InterviewKit[]>([]);
+  const [openingCount, setOpeningCount] = useState<number | null>(null);
   const [sessions, setSessions] = useState<CompanySession[]>([]);
   const [candidateProfiles, setCandidateProfiles] = useState<
     CandidateProfileSummary[]
@@ -123,6 +124,10 @@ const CompanyDashboard = () => {
     null,
   );
 
+  const handleOpeningsChange = useCallback((count: number | null) => {
+    setOpeningCount(count);
+  }, []);
+
   const fetchData = useCallback(async () => {
     if (authLoading) {
       return;
@@ -132,6 +137,7 @@ const CompanyDashboard = () => {
       setCompany(null);
       setMembers([]);
       setKits([]);
+      setOpeningCount(null);
       setSessions([]);
       setCandidateProfiles([]);
       setAccessIssue(null);
@@ -454,6 +460,7 @@ const CompanyDashboard = () => {
       setCompany(null);
       setMembers([]);
       setKits([]);
+      setOpeningCount(null);
       setSessions([]);
       setCandidateProfiles([]);
       setAccessIssue(getReadableError(error));
@@ -468,6 +475,12 @@ const CompanyDashboard = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const setupCompletedSteps = [
+    kits.length > 0,
+    (openingCount ?? 0) > 0 || sessions.length > 0,
+    sessions.some((session) => session.status === "completed"),
+  ].filter(Boolean).length;
 
   if (initialLoad) {
     return (
@@ -633,6 +646,21 @@ const CompanyDashboard = () => {
               </TabsTrigger>
             </TabsList>
 
+            {activeTab !== "overview" && setupCompletedSteps < 3 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+                  <p className="text-sm text-foreground">
+                    <span className="font-medium">Getting started:</span>{" "}
+                    {setupCompletedSteps} of 3 steps complete
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => setActiveTab("overview")} className="shrink-0 gap-2">
+                  View setup <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+
             <motion.div
               className="pt-1 sm:pt-0"
               initial={{ opacity: 0, y: 8 }}
@@ -670,38 +698,99 @@ const CompanyDashboard = () => {
                   </div>
 
                   <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                    <div className="rounded-2xl border border-primary/20 bg-linear-to-br from-primary/8 via-card/70 to-card p-6 sm:p-8">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                        Your next step
-                      </p>
-                      <h2 className="mb-2 text-xl font-semibold font-display">
-                        {kits.length === 0
-                          ? "Create your first interview kit"
-                          : sessions.length === 0
-                            ? "Share an interview with candidates"
-                            : "Review your latest candidate responses"}
-                      </h2>
-                      <p className="mb-5 max-w-xl text-sm leading-6 text-muted-foreground">
-                        {kits.length === 0
-                          ? "Add a role and its questions, then connect the kit to an opening or share its interview link."
-                          : sessions.length === 0
-                            ? "Open your kits to copy an interview link, or create a job opening with an application link."
-                            : "Open candidate review to watch recordings and read the feedback attached to each response."}
-                      </p>
-                      <Button
-                        onClick={() =>
-                          setActiveTab(kits.length === 0 ? "kits" : sessions.length === 0 ? "applicants" : "review")
-                        }
-                        className="gap-2"
-                      >
-                        {kits.length === 0
-                          ? "Create an interview kit"
-                          : sessions.length === 0
-                            ? "Open applicants"
-                            : "Review responses"}
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    {(() => {
+                      const setupSteps = [
+                        {
+                          title: "Create an interview kit",
+                          description: "Choose a role and add the questions candidates will answer.",
+                          complete: kits.length > 0,
+                          tab: "kits",
+                          action: "Open interview kits",
+                          icon: FileText,
+                        },
+                        {
+                          title: "Share it or open a role",
+                          description: "Create an opening linked to this kit, or share its interview link from Interview Kits.",
+                          complete: (openingCount ?? 0) > 0 || sessions.length > 0,
+                          tab: "applicants",
+                          action: "Set up an opening",
+                          icon: UsersRound,
+                        },
+                        {
+                          title: "Review a candidate response",
+                          description: "Watch the recording and read the feedback when a response arrives.",
+                          complete: sessions.some((session) => session.status === "completed"),
+                          tab: "review",
+                          action: "Open candidate review",
+                          icon: Video,
+                        },
+                      ];
+                      const completedSteps = setupSteps.filter((step) => step.complete).length;
+
+                      return (
+                        <section
+                          aria-labelledby="getting-started-title"
+                          className="rounded-2xl border border-primary/20 bg-linear-to-br from-primary/8 via-card/70 to-card p-5 sm:p-7"
+                        >
+                          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <p className="mb-1 text-xs font-semibold tracking-[0.16em] text-primary">
+                                {completedSteps === setupSteps.length ? "Setup complete" : "Getting started"}
+                              </p>
+                              <h2 id="getting-started-title" className="text-xl font-semibold font-display">
+                                {completedSteps === setupSteps.length ? "Your first interview is underway" : "Run your first interview"}
+                              </h2>
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {completedSteps === setupSteps.length
+                                  ? "Your team has completed each setup step. You can revisit any part of the workflow below."
+                                  : "A short path from setup to reviewing a real candidate."}
+                              </p>
+                            </div>
+                            <span className="rounded-full border border-border/50 bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground">
+                              {completedSteps} of {setupSteps.length} complete
+                            </span>
+                          </div>
+
+                          <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-secondary/60" role="progressbar" aria-label="Getting started progress" aria-valuemin={0} aria-valuemax={setupSteps.length} aria-valuenow={completedSteps}>
+                            <div
+                              className="h-full rounded-full bg-primary transition-[width] duration-300"
+                              style={{ width: `${(completedSteps / setupSteps.length) * 100}%` }}
+                            />
+                          </div>
+
+                          <ol className="space-y-2">
+                            {setupSteps.map((step, index) => {
+                              const Icon = step.icon;
+                              return (
+                                <li key={step.title}>
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab(step.tab)}
+                                    className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-left transition-colors hover:border-border/50 hover:bg-background/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  >
+                                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${step.complete ? "bg-primary/15 text-primary" : "bg-secondary/50 text-muted-foreground"}`}>
+                                      {step.complete ? <CheckCircle2 className="h-5 w-5" /> : <Icon className="h-4 w-4" />}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                      <span className={`block text-sm font-medium ${step.complete ? "text-muted-foreground" : "text-foreground"}`}>
+                                        {index + 1}. {step.title}
+                                      </span>
+                                      <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
+                                        {step.description}
+                                      </span>
+                                    </span>
+                                    <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-primary sm:flex">
+                                      {step.complete ? "Done" : step.action}
+                                      {!step.complete && <ArrowRight className="h-3.5 w-3.5" />}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </section>
+                      );
+                    })()}
 
                     <div className="rounded-2xl border border-border/40 bg-card/50 p-6">
                       <h2 className="mb-4 font-semibold font-display">Workspace shortcuts</h2>
@@ -778,6 +867,7 @@ const CompanyDashboard = () => {
                     companyId={company.id}
                     kits={kits}
                     currentUserRole={userRole}
+                    onOpeningsChange={handleOpeningsChange}
                   />
                 )}
               </TabsContent>
