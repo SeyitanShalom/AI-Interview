@@ -95,8 +95,8 @@ body {
 
   --primary-glow: hsl(183 100% 32%);
 
-  --secondary: hsl(183 7% 52%);
-  --secondary-foreground: hsl(210 40% 90%);
+  --secondary: hsl(184 28% 93%);
+  --secondary-foreground: hsl(189 40% 20%);
 
   --muted: hsl(184 35% 95%);
   --muted-foreground: hsl(189 18% 45%);
@@ -286,6 +286,7 @@ h6 {
 
   .text-gradient-primary {
     display: inline-block;
+    line-height: 1.15;
     color: var(--primary);
     background-image: var(--gradient-primary);
     -webkit-background-clip: text;

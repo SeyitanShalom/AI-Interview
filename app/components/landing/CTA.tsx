@@ -2,11 +2,13 @@
 import { motion } from "framer-motion";
 import { Button } from "@/app/components/ui/button";
 import { ArrowRight, Zap } from "lucide-react";
+import AmbientBackground from "@/app/components/landing/AmbientBackground";
 
 const CTA = () => {
   return (
-    <section className="relative py-28">
-      <div className="container px-6 mx-auto">
+    <section className="relative isolate overflow-hidden py-28">
+      <AmbientBackground variant="hero" />
+      <div className="container relative z-10 px-6 mx-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -36,13 +38,13 @@ const CTA = () => {
             </motion.div>
 
             <h2 className="mb-5 text-4xl leading-tight font-display md:text-5xl lg:text-6xl">
-              Ready to Land Your
+              Ready to Run Your
               <br />
-              <span className="text-gradient-primary">Dream Job?</span>
+              <span className="text-gradient-primary">Next Interview?</span>
             </h2>
             <p className="max-w-lg mx-auto mb-10 text-sm leading-relaxed md:text-base text-muted-foreground">
-              Join thousands of candidates and companies already using
-              InterviewAI to transform their hiring process.
+              Practice interview answers as a candidate, or create a company
+              workspace to run role-based video interviews.
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <a href="/candidate/auth">
@@ -50,7 +52,7 @@ const CTA = () => {
                   size="lg"
                   className="group text-sm md:text-base px-8 py-6 font-semibold bg-linear-to-r from-primary to-primary-glow hover:opacity-90 transition-all shadow-(--shadow-glow)"
                 >
-                  Get Started Free
+                  Practice as a Candidate
                   <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
                 </Button>
               </a>
@@ -60,7 +62,7 @@ const CTA = () => {
                   size="lg"
                   className="px-8 py-6 text-sm font-semibold transition-all md:text-base border-border/60 hover:bg-secondary/60 hover:border-border"
                 >
-                  Book a Demo
+                  Start a Company Workspace
                 </Button>
               </a>
             </div>

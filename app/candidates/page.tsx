@@ -13,37 +13,83 @@ import {
 } from "lucide-react";
 // import Navbar from "@/app/components/landing/Navbar";
 import Footer from "@/app/components/landing/Footer";
+import ProductScreenshotGallery, {
+  type ProductScreenshot,
+} from "@/app/components/landing/ProductScreenshotGallery";
+
+const candidateScreenshots: ProductScreenshot[] = [
+  {
+    title: "Choose a practice session",
+    description: "Select your role and set how many questions you want to answer.",
+    src: "/Candidate%20home%20page.png",
+    alt: "Candidate practice dashboard with role and question-count settings",
+    width: 1746,
+    height: 863,
+  },
+  {
+    title: "Get ready to record",
+    description: "Review the interview prompt and check your camera before starting.",
+    src: "/Before%20the%20interview.png",
+    alt: "Candidate pre-interview screen showing the prompt and camera setup",
+    width: 1164,
+    height: 897,
+  },
+  {
+    title: "Answer the question",
+    description: "See the current prompt while recording your response.",
+    src: "/candidate-during-preview.png",
+    alt: "Candidate recording screen with the participant's face anonymized",
+    width: 1196,
+    height: 900,
+  },
+  {
+    title: "Review before submitting",
+    description: "Play back your recording, retake it, or submit it for feedback.",
+    src: "/candidate-after-preview.png",
+    alt: "Candidate recording playback screen with the participant's face anonymized",
+    width: 918,
+    height: 834,
+  },
+  {
+    title: "Learn from your feedback",
+    description: "Review strengths, rubric scores, and areas to improve after practice.",
+    src: "/Submission%20and%20review.png",
+    alt: "Candidate feedback screen showing an overall assessment and rubric breakdown",
+    width: 666,
+    height: 913,
+  },
+];
 
 const features = [
   {
     icon: Brain,
     title: "AI-Powered Mock Interviews",
-    desc: "Practice with an intelligent AI interviewer that adapts questions based on your role, experience level, and target company.",
+    desc: "Practice role-specific interview questions with an AI interviewer.",
   },
   {
     icon: Video,
     title: "Video Recording & Playback",
-    desc: "Record your responses and review them to improve body language, pacing, and delivery before the real thing.",
+    desc: "Record your answers and revisit completed sessions from your history.",
   },
   {
     icon: MessageSquare,
-    title: "Real-Time Feedback",
-    desc: "Get instant AI analysis on your answers — covering clarity, relevance, structure, and impact.",
+    title: "AI Feedback",
+    desc: "Review AI feedback on the content and clarity of your answers.",
   },
   {
     icon: BarChart3,
-    title: "Progress Tracking",
-    desc: "Watch your interview skills improve over time with detailed analytics and performance scores.",
+    title: "Session History",
+    desc: "Keep track of past practice sessions and revisit their feedback.",
   },
   {
     icon: Target,
     title: "Role-Specific Questions",
-    desc: "Practice with curated question banks for software engineering, product, design, data science, and more.",
+    desc: "Choose a job role and practice with questions tailored to that role.",
   },
   {
     icon: Clock,
     title: "Practice Anytime",
-    desc: "No scheduling required. Jump into a practice session whenever you're ready — 24/7 availability.",
+    desc: "Complete practice sessions on your own schedule.",
   },
 ];
 
@@ -78,7 +124,7 @@ const ForCandidates = () => {
       {/* Hero */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_hsl(183_100%_32%/0.08)_0%,_transparent_60%)]" />
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-primary/5 blur-[120px]" />
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-full max-w-[500px] h-[500px] bg-primary/5 blur-[120px]" />
 
         <div className="container relative z-10 px-6 mx-auto text-center">
           <motion.div
@@ -138,6 +184,13 @@ const ForCandidates = () => {
         </div>
       </section>
 
+      <ProductScreenshotGallery
+        eyebrow="Your practice flow"
+        title="From your first prompt to useful feedback"
+        description="Explore the candidate experience from choosing a session through reviewing your responses."
+        screenshots={candidateScreenshots}
+      />
+
       {/* Features Grid */}
       <section className="py-20 border-t border-border/30">
         <div className="container px-6 mx-auto">
@@ -165,7 +218,7 @@ const ForCandidates = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="p-6 transition-all duration-300 border group rounded-xl border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80"
+                className="p-6 transition-[color,background-color,border-color,box-shadow,transform] duration-300 border group rounded-xl border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80"
               >
                 <div className="flex items-center justify-center w-10 h-10 mb-4 transition-colors rounded-lg bg-primary/10 group-hover:bg-primary/20">
                   <feature.icon className="w-5 h-5 text-primary" />
@@ -240,8 +293,8 @@ const ForCandidates = () => {
                 Ready to ace your next interview?
               </h2>
               <p className="max-w-lg mx-auto mb-8 text-sm md:text-base text-muted-foreground">
-                Join thousands of candidates who landed their dream jobs with
-                AI-powered preparation.
+                Practice with role-based questions, then use your session
+                feedback to prepare for the next conversation.
               </p>
               <a href="/candidate/auth">
                 <Button
@@ -257,7 +310,7 @@ const ForCandidates = () => {
         </div>
       </section>
 
-      {/* <Footer /> */}
+      <Footer />
     </div>
   );
 };

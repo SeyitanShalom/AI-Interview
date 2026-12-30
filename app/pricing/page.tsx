@@ -1,250 +1,83 @@
 "use client";
-/* eslint-disable react/no-unescaped-entities */
+
 import { motion } from "framer-motion";
+import { ArrowRight, Building2, UserRound } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
-import { Check, Sparkles, Building2, User } from "lucide-react";
-// import Navbar from "@/app/components/landing/Navbar";
 import Footer from "@/app/components/landing/Footer";
 
-const candidatePlans = [
+const options = [
   {
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    desc: "Get started with basic interview practice.",
-    features: [
-      "3 AI mock interviews per month",
-      "Basic feedback on answers",
-      "General question bank",
-      "Video recording & playback",
-    ],
-    cta: "Get Started Free",
+    title: "Candidate practice",
+    description:
+      "Practice role-based interview questions, record your answers, and revisit session feedback and history.",
     href: "/candidate/auth",
-    highlighted: false,
+    cta: "Start candidate practice",
+    icon: UserRound,
   },
   {
-    name: "Pro",
-    price: "$19",
-    period: "/month",
-    desc: "Unlimited practice with advanced AI coaching.",
-    features: [
-      "Unlimited AI mock interviews",
-      "Detailed feedback with scoring",
-      "Role-specific question banks",
-      "Progress analytics & trends",
-      "Body language analysis",
-      "Priority AI processing",
-    ],
-    cta: "Upgrade to Pro",
-    href: "/candidate/auth",
-    highlighted: true,
+    title: "Company interviews",
+    description:
+      "Create interview kits and openings, share application links, and review candidate video responses.",
+    href: "/company/auth",
+    cta: "Set up a company workspace",
+    icon: Building2,
   },
 ];
 
-const companyPlans = [
-  {
-    name: "Team",
-    price: "$99",
-    period: "/month",
-    desc: "For small hiring teams getting started.",
-    features: [
-      "Up to 10 team members",
-      "50 candidate interviews/month",
-      "Custom interview kits",
-      "Invite code system",
-      "AI-scored evaluations",
-      "Basic analytics",
-    ],
-    cta: "Start with Team",
-    href: "/company/auth",
-    highlighted: false,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    desc: "For large organizations with advanced needs.",
-    features: [
-      "Unlimited team members",
-      "Unlimited interviews",
-      "Custom interview kits & rubrics",
-      "Advanced analytics & reporting",
-      "SSO & SAML integration",
-      "Dedicated account manager",
-      "API access",
-      "Custom branding",
-    ],
-    cta: "Contact Sales",
-    href: "/company/auth",
-    highlighted: true,
-  },
-];
-
-interface PlanCardProps {
-  plan: {
-    name: string;
-    price: string;
-    period: string;
-    desc: string;
-    features: string[];
-    cta: string;
-    href: string;
-    highlighted: boolean;
-  };
-  index: number;
-}
-
-const PlanCard = ({ plan, index }: PlanCardProps) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ delay: index * 0.1 }}
-    className={`relative rounded-xl border p-8 flex flex-col ${
-      plan.highlighted
-        ? "border-primary/50 bg-card/80 shadow-[var(--shadow-glow)]"
-        : "border-border/50 bg-card/50"
-    }`}
-  >
-    {plan.highlighted && (
-      <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-        Most Popular
-      </div>
-    )}
-    <h3 className="font-display text-xl font-bold mb-1">{plan.name}</h3>
-    <div className="flex items-baseline gap-1 mb-2">
-      <span className="font-display text-4xl font-extrabold">{plan.price}</span>
-      {plan.period && (
-        <span className="text-muted-foreground text-sm">{plan.period}</span>
-      )}
-    </div>
-    <p className="text-sm text-muted-foreground mb-6">{plan.desc}</p>
-
-    <ul className="space-y-3 mb-8 flex-1">
-      {plan.features.map((f) => (
-        <li key={f} className="flex items-start gap-2 text-sm">
-          <Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-          <span>{f}</span>
-        </li>
-      ))}
-    </ul>
-
-    <a href={plan.href}>
-      <Button
-        className="w-full font-semibold"
-        variant={plan.highlighted ? "default" : "outline"}
-        size="lg"
-      >
-        {plan.cta}
-      </Button>
-    </a>
-  </motion.div>
-);
-
-const Pricing = () => {
+export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
-      {/* <Navbar /> */}
-
-      {/* Hero */}
-      <section className="relative pt-32 pb-16 overflow-hidden">
+      <section className="relative overflow-hidden px-6 pb-16 pt-32 md:pb-20">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(183_100%_32%/0.08)_0%,transparent_60%)]" />
-        <div className="relative z-10 container mx-auto px-6 text-center">
+        <div className="container relative z-10 mx-auto max-w-5xl">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 mb-6"
+            transition={{ duration: 0.45 }}
+            className="mx-auto max-w-2xl text-center"
           >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-primary">Pricing</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-4xl md:text-6xl font-extrabold tracking-tight leading-[0.95] mb-6"
-          >
-            Simple, transparent{" "}
-            <span className="text-gradient-primary bg-clip-text text-transparent">
-              pricing
+            <span className="mb-5 inline-flex rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
+              Pricing
             </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="max-w-xl mx-auto text-lg text-muted-foreground"
-          >
-            Whether you're a candidate leveling up or a company scaling hiring —
-            pick the plan that fits.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Candidate Plans */}
-      <section className="py-16 border-t border-border/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-3 mb-10"
-          >
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <User className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-bold">
-                For Candidates
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Practice and ace your interviews
-              </p>
-            </div>
+            <h1 className="mb-5 font-display text-4xl font-extrabold tracking-tight md:text-6xl">
+              Explore the{" "}
+              <span className="text-gradient-primary">right workflow</span>{" "}
+              for you
+            </h1>
+            <p className="mx-auto max-w-xl text-base leading-7 text-muted-foreground md:text-lg">
+              Plans and billing details are not published yet. You can explore
+              the candidate and company workflows below.
+            </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
-            {candidatePlans.map((plan, i) => (
-              <PlanCard key={plan.name} plan={plan} index={i} />
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {options.map(({ title, description, href, cta, icon: Icon }, index) => (
+              <motion.section
+                key={title}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                className="flex flex-col rounded-2xl border border-border/50 bg-card/60 p-6 sm:p-8"
+              >
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon className="h-5 w-5 text-primary" />
+                </div>
+                <h2 className="mb-2 font-display text-xl font-bold">{title}</h2>
+                <p className="mb-8 flex-1 text-sm leading-6 text-muted-foreground">
+                  {description}
+                </p>
+                <Button asChild className="w-full justify-between gap-3" variant="outline">
+                  <a href={href}>
+                    {cta}
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                </Button>
+              </motion.section>
             ))}
           </div>
         </div>
       </section>
-
-      {/* Company Plans */}
-      <section className="py-16 border-t border-border/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-3 mb-10"
-          >
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-bold">For Companies</h2>
-              <p className="text-sm text-muted-foreground">
-                Scale your interview process with AI
-              </p>
-            </div>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
-            {companyPlans.map((plan, i) => (
-              <PlanCard key={plan.name} plan={plan} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       <Footer />
     </div>
   );
-};
-
-export default Pricing;
+}

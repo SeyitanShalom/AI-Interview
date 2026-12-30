@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Calendar,
 } from "lucide-react";
+import AmbientBackground from "@/app/components/landing/AmbientBackground";
 
 const candidateFeatures = [
   {
@@ -21,17 +22,17 @@ const candidateFeatures = [
   {
     icon: Brain,
     title: "AI Feedback",
-    desc: "Get instant analysis on your tone, pace, and content",
+    desc: "Review feedback on the content and clarity of your answers",
   },
   {
     icon: BarChart3,
     title: "Progress Tracking",
-    desc: "See improvement over time with detailed analytics",
+    desc: "Review past sessions and keep track of your practice history",
   },
   {
     icon: UserCheck,
     title: "Mock Interviews",
-    desc: "Simulate real interviews with AI interviewers",
+    desc: "Practice interview questions and review your past sessions",
   },
 ];
 
@@ -48,13 +49,13 @@ const companyFeatures = [
   },
   {
     icon: Users,
-    title: "Team Review",
-    desc: "Collaborate with your hiring team on evaluations",
+    title: "Candidate Review",
+    desc: "Watch submitted recordings and read answer feedback",
   },
   {
     icon: BarChart3,
-    title: "AI Scoring",
-    desc: "Automated scoring with detailed candidate insights",
+    title: "Interview Analytics",
+    desc: "See completion counts and score trends across sessions",
   },
 ];
 
@@ -92,19 +93,19 @@ const FeatureCard = ({
 
 const ForWho = () => {
   return (
-    <section className="relative py-28">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(183_100%_32%/0.04)_0%,transparent_50%)]" />
+    <section className="relative isolate overflow-hidden py-28">
+      <AmbientBackground variant="section" />
       <div className="container relative z-10 px-6 mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-16 text-center"
+          className="relative z-10 mb-16 text-center"
         >
           <span className="block mb-3 text-xs font-semibold tracking-widest uppercase text-primary">
             Who It&apos;s For
           </span>
-          <h2 className="mb-4 text-4xl font-display md:text-5xl">
+          <h2 className="mb-4 text-4xl font-display leading-[1.15] md:text-5xl">
             Built for <span className="text-gradient-primary">Everyone</span>
           </h2>
           <p className="max-w-xl mx-auto md:text-lg text-muted-foreground">
@@ -113,7 +114,7 @@ const ForWho = () => {
           </p>
         </motion.div>
 
-        <div className="grid max-w-5xl gap-6 mx-auto md:grid-cols-2">
+        <div className="relative z-10 grid max-w-5xl gap-6 mx-auto md:grid-cols-2">
           {/* Candidates */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}

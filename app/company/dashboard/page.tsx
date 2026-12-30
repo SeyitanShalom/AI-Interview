@@ -21,6 +21,10 @@ import {
   UsersRound,
   Video,
   BarChart3,
+  LayoutDashboard,
+  CheckCircle2,
+  Clock3,
+  ArrowRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import InviteCodeManager from "@/app/components/company/InviteCodeManager";
@@ -113,6 +117,7 @@ const CompanyDashboard = () => {
   >([]);
   const [loading, setLoading] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
+  const [activeTab, setActiveTab] = useState("overview");
   const [accessIssue, setAccessIssue] = useState<string | null>(null);
   const [sessionSchemaIssue, setSessionSchemaIssue] = useState<string | null>(
     null,
@@ -522,10 +527,10 @@ const CompanyDashboard = () => {
           transition={{ duration: 0.4 }}
         >
           <h1 className="mb-1 text-3xl font-bold tracking-tight font-display">
-            Company Dashboard
+            {company?.name || "Company workspace"}
           </h1>
           <p className="mb-2 text-muted-foreground">
-            Manage your team, interview kits, and candidate reviews.
+            Set up roles, collect interview responses, and review candidates.
           </p>
           {company && (
             <div className="mb-8 space-y-3">
@@ -578,11 +583,21 @@ const CompanyDashboard = () => {
             </div>
           </motion.div>
         ) : (
-          <Tabs defaultValue="team" className="gap-5 sm:gap-6">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="gap-5 sm:gap-6"
+          >
             <TabsList className="grid h-auto min-h-fit w-full max-w-full grid-cols-2 gap-1 rounded-lg border bg-secondary/10 p-1 dark:bg-secondary/30 backdrop-blur-sm border-border/30 group-data-horizontal/tabs:h-auto sm:flex sm:flex-wrap sm:justify-start">
               <TabsTrigger
+                value="overview"
+                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:h-8 sm:justify-center sm:text-sm"
+              >
+                <LayoutDashboard className="w-4 h-4" /> Overview
+              </TabsTrigger>
+              <TabsTrigger
                 value="team"
-                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] transition-all sm:h-8 sm:justify-center sm:text-sm"
+                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:h-8 sm:justify-center sm:text-sm"
               >
                 <KeyRound className="w-4 h-4" />
                 <span className="sm:hidden">Team</span>
@@ -590,7 +605,7 @@ const CompanyDashboard = () => {
               </TabsTrigger>
               <TabsTrigger
                 value="kits"
-                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] transition-all sm:h-8 sm:justify-center sm:text-sm"
+                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:h-8 sm:justify-center sm:text-sm"
               >
                 <FileText className="w-4 h-4" />
                 <span className="sm:hidden">Kits</span>
@@ -598,13 +613,13 @@ const CompanyDashboard = () => {
               </TabsTrigger>
               <TabsTrigger
                 value="applicants"
-                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] transition-all sm:h-8 sm:justify-center sm:text-sm"
+                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:h-8 sm:justify-center sm:text-sm"
               >
                 <UsersRound className="w-4 h-4" /> Applicants
               </TabsTrigger>
               <TabsTrigger
                 value="review"
-                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] transition-all sm:h-8 sm:justify-center sm:text-sm"
+                className="h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:h-8 sm:justify-center sm:text-sm"
               >
                 <Video className="w-4 h-4" />
                 <span className="sm:hidden">Reviews</span>
@@ -612,7 +627,7 @@ const CompanyDashboard = () => {
               </TabsTrigger>
               <TabsTrigger
                 value="analytics"
-                className="col-span-2 h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] transition-all sm:col-span-1 sm:h-8 sm:justify-center sm:text-sm"
+                className="col-span-2 h-9 min-w-0 flex-none justify-start gap-1 px-2 text-xs transition-[background-color,color,box-shadow] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-[0_0_16px_-4px_hsl(var(--primary)/0.4)] sm:col-span-1 sm:h-8 sm:justify-center sm:text-sm"
               >
                 <BarChart3 className="w-4 h-4" /> Analytics
               </TabsTrigger>
@@ -624,6 +639,99 @@ const CompanyDashboard = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
+              <TabsContent value="overview">
+                <div className="space-y-6">
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {[
+                      { label: "Interview kits", value: kits.length, icon: FileText },
+                      { label: "Team members", value: members.length, icon: UsersRound },
+                      {
+                        label: "Completed interviews",
+                        value: sessions.filter((session) => session.status === "completed").length,
+                        icon: CheckCircle2,
+                      },
+                      {
+                        label: "Awaiting responses",
+                        value: sessions.filter((session) => session.status === "pending").length,
+                        icon: Clock3,
+                      },
+                    ].map(({ label, value, icon: Icon }) => (
+                      <div
+                        key={label}
+                        className="rounded-xl border border-border/40 bg-card/50 p-4"
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">{label}</span>
+                          <Icon className="h-4 w-4 text-primary" />
+                        </div>
+                        <p className="font-display text-2xl font-bold">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                    <div className="rounded-2xl border border-primary/20 bg-linear-to-br from-primary/8 via-card/70 to-card p-6 sm:p-8">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                        Your next step
+                      </p>
+                      <h2 className="mb-2 text-xl font-semibold font-display">
+                        {kits.length === 0
+                          ? "Create your first interview kit"
+                          : sessions.length === 0
+                            ? "Share an interview with candidates"
+                            : "Review your latest candidate responses"}
+                      </h2>
+                      <p className="mb-5 max-w-xl text-sm leading-6 text-muted-foreground">
+                        {kits.length === 0
+                          ? "Add a role and its questions, then connect the kit to an opening or share its interview link."
+                          : sessions.length === 0
+                            ? "Open your kits to copy an interview link, or create a job opening with an application link."
+                            : "Open candidate review to watch recordings and read the feedback attached to each response."}
+                      </p>
+                      <Button
+                        onClick={() =>
+                          setActiveTab(kits.length === 0 ? "kits" : sessions.length === 0 ? "applicants" : "review")
+                        }
+                        className="gap-2"
+                      >
+                        {kits.length === 0
+                          ? "Create an interview kit"
+                          : sessions.length === 0
+                            ? "Open applicants"
+                            : "Review responses"}
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="rounded-2xl border border-border/40 bg-card/50 p-6">
+                      <h2 className="mb-4 font-semibold font-display">Workspace shortcuts</h2>
+                      <div className="space-y-2">
+                        {[
+                          { label: "Interview kits", description: "Create and share question sets", value: "kits", icon: FileText },
+                          { label: "Applicants", description: "Manage openings and applications", value: "applicants", icon: UsersRound },
+                          { label: "Candidate review", description: "Watch responses and read feedback", value: "review", icon: Video },
+                          { label: "Analytics", description: "See activity and score trends", value: "analytics", icon: BarChart3 },
+                        ].map(({ label, description, value, icon: Icon }) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setActiveTab(value)}
+                            className="flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors hover:border-border/50 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <Icon className="h-4 w-4 shrink-0 text-primary" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-medium">{label}</span>
+                              <span className="block text-xs text-muted-foreground">{description}</span>
+                            </span>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
               <TabsContent value="team">
                 {loading ? (
                   <div className="space-y-6">

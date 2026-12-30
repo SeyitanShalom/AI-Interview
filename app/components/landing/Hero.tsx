@@ -27,7 +27,7 @@ const Hero = () => {
           <div className="w-12 h-[.8px] md:h-px bg-primary"></div>
           <Sparkles className="w-3.5 h-3.5 text-primary" />
           <span className="font-semibold uppercase text-[11px] md:text-sm text-primary">
-            AI-Powered Interview Platform
+            Structured video interviews for hiring teams
           </span>
           <div className="w-12 h-[.8px] md:h-px bg-primary"></div>
         </motion.div>
@@ -37,11 +37,11 @@ const Hero = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="font-display text-6xl md:text-7xl lg:text-[5.5rem] tracking-tight leading-[0.92] mb-7"
+          className="mb-7 font-display text-5xl tracking-tight leading-[0.92] sm:text-6xl md:text-7xl lg:text-[5.5rem]"
         >
-          Ace Every
+          Make interviews
           <br />
-          <span className="text-gradient-primary">Interview</span>
+          <span className="text-gradient-primary">more structured.</span>
         </motion.h1>
 
         {/* Subtitle */}
@@ -51,9 +51,9 @@ const Hero = () => {
           transition={{ duration: 0.6, delay: 0.25 }}
           className="max-w-xl mx-auto mb-12 leading-relaxed md:text-lg text-muted-foreground"
         >
-          Practice with AI interviewers, get real-time feedback on your answers,
-          and let companies run structured video interviews — all in one
-          platform.
+          Create role-based question sets, collect candidate video responses on
+          their schedule, and review recordings with AI-assisted feedback in one
+          workspace. Candidates can also use the platform to practice.
         </motion.p>
 
         {/* CTA buttons */}
@@ -61,7 +61,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-col items-center justify-center gap-4 mt-20 sm:flex-row"
+          className="flex flex-col items-center justify-center gap-4 mt-10 sm:flex-row"
         >
           <a href="/candidate/auth">
             <Button
@@ -69,7 +69,7 @@ const Hero = () => {
               className="px-8 py-6 text-sm font-semibold transition-all md:text-base bg-primary hover:opacity-90 "
             >
               <Video className="w-5 h-5 mr-1 translate-y-px" />
-              Start Practicing Free
+              Practice as a Candidate
               <ArrowRight className="w-4 h-4 ml-1 transition-transform translate-y-px group-hover:translate-x-1" />
             </Button>
           </a>
@@ -80,7 +80,7 @@ const Hero = () => {
               className="px-8 py-6 text-sm font-semibold transition-all translate-y-px md:text-base border-border/60 hover:bg-secondary/60 hover:border-border"
             >
               <Play className="w-4 h-4 mr-1" />
-              For Companies
+              Start a Company Workspace
             </Button>
           </a>
         </motion.div>

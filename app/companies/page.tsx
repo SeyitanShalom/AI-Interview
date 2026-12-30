@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { Button } from "@/app/components/ui/button";
 import {
   ArrowRight,
@@ -8,10 +9,41 @@ import {
   ClipboardList,
   BarChart3,
   Link2,
-  ShieldCheck,
+  Video,
 } from "lucide-react";
 // import Navbar from "@/app/components/landing/Navbar";
 import Footer from "@/app/components/landing/Footer";
+import AmbientBackground from "@/app/components/landing/AmbientBackground";
+import ProductScreenshotGallery, {
+  type ProductScreenshot,
+} from "@/app/components/landing/ProductScreenshotGallery";
+
+const companyScreenshots: ProductScreenshot[] = [
+  {
+    title: "Set up a role",
+    description: "Choose an interview kit and add the details candidates need.",
+    src: "/Role%20Setup.png",
+    alt: "Company dashboard role setup form with an interview kit selected",
+    width: 1731,
+    height: 872,
+  },
+  {
+    title: "Track applicants",
+    description: "Keep applications and their interview links together by opening.",
+    src: "/company-applicants-preview.png",
+    alt: "Applicants dashboard with identifying candidate details replaced by sample data",
+    width: 1738,
+    height: 790,
+  },
+  {
+    title: "Bring in your team",
+    description: "Invite coworkers and manage access from the company workspace.",
+    src: "/company-team-preview.png",
+    alt: "Team invite and member management screen with private codes and IDs hidden",
+    width: 1723,
+    height: 868,
+  },
+];
 
 const features = [
   {
@@ -21,51 +53,51 @@ const features = [
   },
   {
     icon: Link2,
-    title: "Invite Code System",
-    desc: "Generate unique invite codes to onboard hiring managers and recruiters onto your company workspace securely.",
+    title: "Shareable Role Links",
+    desc: "Publish an opening and share its application link with candidates.",
   },
   {
     icon: Users,
-    title: "Team Management",
-    desc: "Add team members, assign roles, and collaborate on candidate evaluations — all from one dashboard.",
+    title: "Company Team Access",
+    desc: "Invite team members to your company workspace with role-based access.",
   },
   {
     icon: BarChart3,
-    title: "Candidate Analytics",
-    desc: "Compare candidates side-by-side with AI-scored responses, clear metrics, and structured rubrics.",
+    title: "Interview Analytics",
+    desc: "Track completed and pending interviews, score trends, and activity by role.",
   },
   {
-    icon: Building2,
-    title: "Company Branding",
-    desc: "Customize your interview experience with your logo and brand colours so candidates feel at home.",
+    icon: Video,
+    title: "Recording Review",
+    desc: "Watch candidate responses and review AI-assisted feedback on content and clarity.",
   },
   {
-    icon: ShieldCheck,
-    title: "Compliance & Privacy",
-    desc: "Enterprise-grade security with role-based access controls, audit logs, and GDPR-ready data handling.",
+    icon: ClipboardList,
+    title: "Candidate Applications",
+    desc: "Collect candidate contact details and optional notes through a role-specific application page.",
   },
 ];
 
 const steps = [
   {
     num: "01",
-    title: "Register Your Company",
-    desc: "Create a company account and set up your workspace.",
+    title: "Set up your workspace",
+    desc: "Create a company account and invite your hiring team.",
   },
   {
     num: "02",
-    title: "Invite Your Team",
-    desc: "Share your unique invite code with hiring managers.",
+    title: "Create an interview kit",
+    desc: "Add the questions candidates should answer for a role.",
   },
   {
     num: "03",
-    title: "Create Interview Kits",
-    desc: "Build question sets tailored to each open role.",
+    title: "Open a role",
+    desc: "Connect the kit to an opening and share its application link.",
   },
   {
     num: "04",
-    title: "Evaluate Candidates",
-    desc: "Review AI-scored video responses and make better-informed hiring decisions.",
+    title: "Review responses",
+    desc: "Watch submitted recordings and read AI-assisted answer feedback.",
   },
 ];
 
@@ -75,9 +107,9 @@ const ForCompanies = () => {
       {/* <Navbar /> */}
 
       {/* Hero */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(183_100%_32%/0.08)_0%,transparent_60%)]" />
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-125 h-125 rounded-full bg-primary/5 blur-[120px]" />
+      <section className="relative isolate overflow-hidden pb-20 pt-32">
+        <AmbientBackground variant="hero" />
+        <div className="pointer-events-none absolute left-1/2 top-20 h-125 w-125 -translate-x-1/2 rounded-full bg-primary/7 blur-[120px]" />
 
         <div className="container relative z-10 px-6 mx-auto text-center">
           <motion.div
@@ -100,12 +132,12 @@ const ForCompanies = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-5xl md:text-6xl lg:text-7xl  tracking-tight leading-[0.95] mb-6"
+            className="mb-6 font-display text-5xl tracking-tight leading-[1.08] md:text-6xl lg:text-7xl"
           >
-            Hire Smarter
+            Structured interviews,
             <br />
             <span className="text-transparent text-gradient-primary bg-clip-text">
-              with AI
+              on your schedule
             </span>
           </motion.h1>
 
@@ -115,9 +147,8 @@ const ForCompanies = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="max-w-2xl mx-auto mb-10 text-sm leading-relaxed md:text-lg text-muted-foreground"
           >
-            Run structured, AI-assisted video interviews at scale. Evaluate
-            candidates consistently, collaborate with your team, and make
-            data-driven hiring decisions.
+            Create role-based question sets, share application links, and review
+            asynchronous candidate recordings with AI-assisted feedback.
           </motion.p>
 
           <motion.div
@@ -138,16 +169,65 @@ const ForCompanies = () => {
         </div>
       </section>
 
+      {/* Company workspace preview */}
+      <section className="relative isolate overflow-hidden border-y border-border/30 py-16 md:py-20">
+        <AmbientBackground variant="subtle" />
+        <div className="container relative z-10 mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mx-auto mb-8 max-w-2xl text-center md:mb-10"
+          >
+            <p className="mb-3 text-sm font-medium tracking-[0.18em] text-primary">
+              Inside the workspace
+            </p>
+            <h2 className="mb-4 text-3xl font-display leading-[1.15] md:text-4xl">
+              A clear view of your interview kits
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+              Organize role-specific questions and share each kit with your hiring team.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-primary/20 bg-card/70 p-2 shadow-[0_24px_90px_-36px_hsl(var(--primary)/0.28)] md:rounded-3xl md:p-3"
+          >
+            <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/5 md:rounded-3xl" />
+            <Image
+              src="/Screenshot%202026-12-28%20181023.png"
+              alt="InterviewAI company dashboard showing role-specific interview kits and questions"
+              width={1737}
+              height={877}
+              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1152px"
+              className="h-auto w-full rounded-xl md:rounded-2xl"
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      <ProductScreenshotGallery
+        eyebrow="The hiring workflow"
+        title="From role setup to team access"
+        description="See the tools hiring teams use to open a role, connect an interview kit, and manage applications."
+        screenshots={companyScreenshots}
+      />
+
       {/* Features Grid */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container px-6 mx-auto">
+      <section className="relative isolate overflow-hidden border-y border-border/30 bg-secondary/10 py-20">
+        <AmbientBackground variant="section" />
+        <div className="container relative z-10 px-6 mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="mb-16 text-center"
           >
-            <h2 className="mb-4 text-3xl font-display md:text-4xl">
+            <h2 className="mb-4 text-3xl font-display leading-[1.15] md:text-4xl">
               Built for <span className="text-gradient-primary">hiring teams</span>
             </h2>
             <p className="max-w-xl mx-auto text-sm md:text-base text-muted-foreground">
@@ -164,7 +244,7 @@ const ForCompanies = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="p-6 transition-all duration-300 border group rounded-xl border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80"
+                className="p-6 transition-[color,background-color,border-color,box-shadow,transform] duration-300 border group rounded-xl border-border/50 bg-card/50 hover:border-primary/30 hover:bg-card/80"
               >
                 <div className="flex items-center justify-center w-10 h-10 mb-4 transition-colors rounded-lg bg-primary/10 group-hover:bg-primary/20">
                   <feature.icon className="w-5 h-5 text-primary" />
@@ -182,8 +262,9 @@ const ForCompanies = () => {
       </section>
 
       {/* How It Works */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container px-6 mx-auto">
+      <section className="relative isolate overflow-hidden border-b border-border/30 py-20">
+        <AmbientBackground variant="subtle" />
+        <div className="container relative z-10 px-6 mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -194,7 +275,7 @@ const ForCompanies = () => {
               How it <span className="text-gradient-primary">works</span>
             </h2>
             <p className="max-w-xl mx-auto text-sm md:text-base text-muted-foreground">
-              Get your team up and running in minutes, not weeks.
+              A clear path from role setup to candidate response review.
             </p>
           </motion.div>
 
@@ -236,18 +317,18 @@ const ForCompanies = () => {
             <div className="relative z-10">
               <Building2 className="w-10 h-10 mx-auto mb-4 text-primary" />
               <h2 className="mb-4 text-3xl font-display md:text-4xl">
-                Ready to transform your hiring?
+                Ready to try the workflow?
               </h2>
               <p className="max-w-lg mx-auto mb-8 text-sm md:text-base text-muted-foreground">
-                Join 300+ companies using AI-powered interviews to find the best
-                talent faster.
+                Create a company workspace, add an interview kit, and share your
+                first role with candidates.
               </p>
               <a href="/company/auth">
                 <Button
                   size="lg"
                   className="group text-base px-8 py-6 font-semibold shadow-(--shadow-glow)"
                 >
-                  Start Hiring Smarter
+                  Set Up a Company Workspace
                   <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
                 </Button>
               </a>
@@ -256,7 +337,7 @@ const ForCompanies = () => {
         </div>
       </section>
 
-      {/* <Footer /> */}
+      <Footer />
     </div>
   );
 };

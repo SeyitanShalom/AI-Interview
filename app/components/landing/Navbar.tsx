@@ -123,6 +123,9 @@ const Navbar = () => {
         </div>
 
         <button
+          type="button"
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
           className="md:hidden text-foreground"
           onClick={() => setMobileOpen(!mobileOpen)}
         >

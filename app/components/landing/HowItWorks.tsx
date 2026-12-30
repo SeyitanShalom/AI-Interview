@@ -1,33 +1,34 @@
 "use client";
 import { motion } from "framer-motion";
+import AmbientBackground from "@/app/components/landing/AmbientBackground";
 
 const steps = [
   {
     number: "01",
-    title: "Choose Your Role",
-    desc: "Select the position you're interviewing for or create a custom interview set.",
+    title: "Create an interview kit",
+    desc: "Add a role and the questions candidates should answer.",
   },
   {
     number: "02",
-    title: "Record Your Answers",
-    desc: "Answer questions on video at your own pace. Our AI adapts to your responses.",
+    title: "Open a role",
+    desc: "Connect the kit to an opening and share its application link.",
   },
   {
     number: "03",
-    title: "Get AI Feedback",
-    desc: "Receive detailed analysis on content quality, delivery, and body language.",
+    title: "Collect video responses",
+    desc: "Candidates complete the interview on their own schedule.",
   },
   {
     number: "04",
-    title: "Improve & Repeat",
-    desc: "Track your progress, identify weak areas, and practice until you're confident.",
+    title: "Review each response",
+    desc: "Watch recordings, read AI-assisted feedback, and check session analytics.",
   },
 ];
 
 const HowItWorks = () => {
   return (
-    <section className="relative py-28">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,hsl(183_100%_32%/0.06)_0%,transparent_55%)]" />
+    <section className="relative isolate overflow-hidden border-y border-border/30 bg-secondary/10 py-28">
+      <AmbientBackground variant="subtle" />
       <div className="container relative z-10 px-6 mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -36,13 +37,13 @@ const HowItWorks = () => {
           className="mb-16 text-center"
         >
           <span className="block mb-3 text-xs font-semibold tracking-widest uppercase text-primary">
-            Simple Process
+            For Hiring Teams
           </span>
           <h2 className="mb-4 text-4xl font-display md:text-5xl">
-            How It <span className="text-gradient-primary">Works</span>
+            From role setup to <span className="text-gradient-primary">review</span>
           </h2>
           <p className="max-w-xl mx-auto md:text-lg text-muted-foreground">
-            From setup to success in four simple steps.
+            Run an asynchronous interview flow with the tools already in your workspace.
           </p>
         </motion.div>
 
@@ -61,9 +62,9 @@ const HowItWorks = () => {
                   {step.number}
                 </span>
               </div> */}
-              <h1 className="text-6xl font-medium transition-colors duration-300 text-primary/20 group-hover:text-primary">
+              <span aria-hidden="true" className="text-6xl font-medium transition-colors duration-300 text-primary/20 group-hover:text-primary">
                 {step.number}
-              </h1>
+              </span>
               <div className="">
                 <h3 className="mb-1 text-lg font-bold transition-colors duration-300 font-display group-hover:text-primary">
                   {step.title}
